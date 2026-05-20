@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plaud Developer Platform — Feature Requests</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface2: #f2f1ee;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #6b6b66;
+    --text3: #9a9a94;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  body { font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1.5rem; font-size: 14px; line-height: 1.5; }
+  .page { max-width: 1080px; margin: 0 auto; }
+
+  /* Header */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 1.5rem; }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+  .page-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .top-nav-link { font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border2); background: var(--surface); color: var(--text2); text-decoration: none; transition: all 0.1s; white-space: nowrap; }
+  .top-nav-link:hover { border-color: var(--text); color: var(--text); }
+
+  /* Summary stats */
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
+  .stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 4px; }
+  .stat-value { font-size: 24px; font-weight: 600; letter-spacing: -0.4px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+  /* Group cards */
+  .group-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px; margin-bottom: 14px; }
+  .group-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .group-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .group-name { font-size: 16px; font-weight: 600; color: var(--text); }
+  .group-count { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+
+  /* Request rows */
+  .req-list { border-top: 1px solid var(--border); }
+  .req { display: flex; gap: 14px; padding: 12px 0; align-items: flex-start; }
+  .req + .req { border-top: 1px solid var(--border); }
+  .req-chips { display: flex; flex-wrap: wrap; gap: 4px; width: 140px; min-width: 140px; flex-shrink: 0; padding-top: 2px; }
+  .req-chip { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; color: #fff; white-space: nowrap; }
+  .req-chip.subtle { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); font-weight: 500; }
+  .req-body { flex: 1; min-width: 0; }
+  .req-title { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.4; }
+  .req-title a { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--border2); }
+  .req-title a:hover { border-bottom-color: var(--text); }
+  .req-desc { font-size: 12px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
+  .req-meta { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* Empty / loading */
+  .empty { padding: 24px; text-align: center; color: var(--text3); font-size: 13px; }
+
+  /* Footer note */
+  .footer-note { font-size: 11px; color: var(--text3); margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); text-align: center; }
+
+  /* Updated-at badge */
+  .updated-badge { font-size: 11px; color: var(--text3); display: inline-flex; align-items: center; gap: 5px; }
+  .updated-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--text3); }
+  .updated-badge.live::before { background: #16a34a; }
+  .updated-badge.stale::before { background: #d97706; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Feature Requests</div>
+      <div class="page-sub">
+        What developers are asking us to build next, surfaced from the
+        <a href="https://nicebuild.feishu.cn/base/MhkrbYjLGaeshcsLTtDcVCaDnsd?table=tblDq0gv8ckrM4TN&view=vewONakQb2" target="_blank">CSC tracker base</a>
+        · <span class="updated-badge" id="updated-badge">cached snapshot</span>
+      </div>
+    </div>
+    <a class="top-nav-link" href="index.html">← Launch tracker</a>
+  </div>
+
+  <div class="summary" id="summary">
+    <div class="stat-card">
+      <div class="stat-label">Total</div>
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-sub">across all product lines</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Open</div>
+      <div class="stat-value" id="stat-open">—</div>
+      <div class="stat-sub">not started + processing</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">In progress</div>
+      <div class="stat-value" id="stat-progress">—</div>
+      <div class="stat-sub">currently being worked on</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Shipped</div>
+      <div class="stat-value" id="stat-shipped">—</div>
+      <div class="stat-sub">finished</div>
+    </div>
+  </div>
+
+  <div id="groups">
+    <div class="empty">Loading…</div>
+  </div>
+
+  <div class="footer-note">
+    Pulled live from the CSC tracker base. Cached at the edge for 5 min.
+  </div>
+
+</div>
+
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const badge = $('updated-badge');
+
+  // Product line → display group (MCP + CLI merged into one bucket).
+  const GROUP_MAP = {
+    'MCP': 'MCP / CLI',
+    'CLI': 'MCP / CLI',
+    'Mobile SDK': 'Mobile SDK',
+    'Desktop SDK': 'Desktop SDK',
+    'ASR API': 'ASR API',
+    'Portal Interface': 'Portal Interface',
+    'OAuth': 'OAuth',
+  };
+  // Display order (matches insights.html priority).
+  const GROUP_ORDER = ['MCP / CLI', 'Mobile SDK', 'Desktop SDK', 'ASR API', 'Portal Interface', 'OAuth', 'Uncategorized'];
+  const GROUP_HUE = {
+    'MCP / CLI': '#7c3aed',
+    'Mobile SDK': '#2563eb',
+    'Desktop SDK': '#ea580c',
+    'ASR API': '#0d9488',
+    'Portal Interface': '#db2777',
+    'OAuth': '#16a34a',
+    'Uncategorized': '#9ca3af',
+  };
+  const SEVERITY_HUE = { P0: '#dc2626', P1: '#ea580c', P2: '#ca8a04', P3: '#6b7280' };
+  const STATUS_HUE = { 'Not started': '#6b7280', 'Processing': '#0891b2', 'Finished': '#16a34a', 'Future version': '#7c3aed' };
+
+  const escapeHtml = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  const cleanUrl = (u) => {
+    if (!u) return null;
+    const m = String(u).match(/\((https?:\/\/[^)]+)\)/);
+    const url = m ? m[1] : String(u).trim();
+    return /^https?:\/\//.test(url) && !/\/none$|\/N\/A$/i.test(url) ? url : null;
+  };
+  const fmtDate = (ms) => {
+    if (!ms) return '';
+    const d = new Date(ms);
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  };
+
+  try {
+    badge.textContent = 'refreshing…';
+    const r = await fetch('/api/feature-requests', { cache: 'no-cache' });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error || `HTTP ${r.status}`);
+    }
+    const data = await r.json();
+    const items = data.items || [];
+
+    // Summary stats
+    $('stat-total').textContent = items.length;
+    $('stat-open').textContent = items.filter(x => x.status === 'Not started').length;
+    $('stat-progress').textContent = items.filter(x => x.status === 'Processing').length;
+    $('stat-shipped').textContent = items.filter(x => x.status === 'Finished').length;
+
+    // Group by mapped product line
+    const groups = {};
+    for (const it of items) {
+      const key = GROUP_MAP[it.productLine] || 'Uncategorized';
+      (groups[key] ||= []).push(it);
+    }
+
+    const groupsContainer = $('groups');
+    if (items.length === 0) {
+      groupsContainer.innerHTML = '<div class="empty">No feature requests right now.</div>';
+    } else {
+      groupsContainer.innerHTML = GROUP_ORDER
+        .filter(g => groups[g]?.length)
+        .map(g => renderGroup(g, groups[g]))
+        .join('');
+    }
+
+    // Updated stamp
+    const d = new Date(data.asOf);
+    badge.className = 'updated-badge live';
+    badge.textContent = 'live · updated ' + d.toLocaleString();
+  } catch (err) {
+    badge.className = 'updated-badge stale';
+    badge.textContent = 'live data unavailable';
+    $('groups').innerHTML = `<div class="empty">Live data unavailable — ${escapeHtml(String(err.message || err))}</div>`;
+  }
+
+  function renderGroup(name, items) {
+    const dot = GROUP_HUE[name] || '#9ca3af';
+    const rows = items.map(it => {
+      const sev = it.severity ? `<span class="req-chip" style="background:${SEVERITY_HUE[it.severity] || '#9ca3af'}">${escapeHtml(it.severity)}</span>` : '';
+      const status = it.status ? `<span class="req-chip" style="background:${STATUS_HUE[it.status] || '#9ca3af'}">${escapeHtml(it.status)}</span>` : '';
+      const line = it.productLine && GROUP_MAP[it.productLine] === 'MCP / CLI' && name === 'MCP / CLI'
+        ? `<span class="req-chip subtle">${escapeHtml(it.productLine)}</span>`  // distinguish MCP vs CLI inside the merged bucket
+        : '';
+      const link = cleanUrl(it.sourceLink);
+      const titleHtml = link
+        ? `<a href="${escapeHtml(link)}" target="_blank">${escapeHtml(it.title)}</a>`
+        : escapeHtml(it.title);
+      const desc = it.description
+        ? `<div class="req-desc">${escapeHtml(it.description)}</div>`
+        : '';
+      const meta = it.createdAt
+        ? `<div class="req-meta">Submitted ${escapeHtml(fmtDate(it.createdAt))}</div>`
+        : '';
+      return `<div class="req">
+        <div class="req-chips">${sev}${status}${line}</div>
+        <div class="req-body">
+          <div class="req-title">${titleHtml}</div>
+          ${desc}
+          ${meta}
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<div class="group-card">
+      <div class="group-header">
+        <div class="group-dot" style="background:${dot}"></div>
+        <div class="group-name">${escapeHtml(name)}</div>
+        <div class="group-count">${items.length} ${items.length === 1 ? 'request' : 'requests'}</div>
+      </div>
+      <div class="req-list">${rows}</div>
+    </div>`;
+  }
+})();
+</script>
+
+</body>
+</html>
